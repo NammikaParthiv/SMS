@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { Bell, Inbox, Clock3, Trash2 } from "lucide-react";
+import "./homeNotifications.css";
 import { useAuth } from "../hooks/useAuth";
 import {
   fetchMyNotifications,
@@ -90,57 +92,48 @@ const Home = () => {
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
       {showNotifications && (
-        <div className="bg-white p-8 rounded-4xl border border-slate-100 shadow-sm">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-              {isAdmin ? "Admin Alerts" : "Notifications"}
-            </h2>
-            <span className="text-xs font-black uppercase tracking-widest text-indigo-600">
-              Unread: {unreadCount}
-            </span>
+        <section className="notification-panel" aria-labelledby="home-notifications-title">
+          <div className="notification-header">
+            <div className="notification-heading">
+              <div className="notification-heading-icon"><Bell size={24} strokeWidth={2} /></div>
+              <div>
+                <h2 id="home-notifications-title">{isAdmin ? "Admin Alerts" : "Notifications"}</h2>
+                <p>Latest updates from your school</p>
+              </div>
+            </div>
+            <span className="notification-badge"><span />{unreadCount} unread</span>
           </div>
-
           {notifications.length === 0 ? (
-            <div className="text-slate-500 font-medium">
-              {isStudent || isTeacher
-                ? "No new notifications right now."
-                : "No new admin alerts right now."}
+            <div className="notification-empty">
+              <span><Inbox size={23} /></span>
+              <div>
+                <strong>You're all caught up</strong>
+                <p>{isAdmin ? "No new admin alerts right now." : "No notifications right now."}</p>
+              </div>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="notification-list">
               {notifications.map((item) => (
-                <div
-                  key={item._id}
-                  className={`w-full p-5 rounded-2xl border transition-all flex items-start justify-between gap-4 ${
-                    item.isRead
-                      ? "bg-slate-50 border-slate-200 text-slate-600"
-                      : "bg-indigo-50 border-indigo-200 text-slate-800"
-                  }`}
-                >
-                  <button
-                    onClick={() => handleNotificationClick(item._id)}
-                    className="flex-1 text-left"
-                  >
-                    <p className="font-black text-lg leading-tight">{item.title}</p>
-                    <p className="text-base mt-2 font-semibold">{item.message}</p>
-                    <p className="text-[10px] uppercase tracking-widest mt-3 text-slate-400">
-                      {new Date(item.createdAt).toLocaleString()}
-                    </p>
+                <article key={item._id} className={`notification-item ${item.isRead ? "notification-item--read" : ""}`}>
+                  <button type="button" className="notification-content"
+                    onClick={() => { if (!item.isRead) handleNotificationClick(item._id); }}>
+                    <span className="notification-indicator" aria-label={item.isRead ? "Read" : "Unread"} />
+                    <span className="notification-copy">
+                      <strong>{item.title}</strong>
+                      <span className="notification-message">{item.message}</span>
+                      <span className="notification-time"><Clock3 size={13} /> {new Date(item.createdAt).toLocaleString()}</span>
+                    </span>
                   </button>
-                  <button
-                    aria-label="Delete notification"
-                    onClick={() => handleNotificationDelete(item._id, item.isRead)}
-                    className="shrink-0 px-3 py-2 rounded-xl bg-white border border-slate-200 text-rose-600 text-[11px] font-black uppercase tracking-widest hover:bg-rose-50"
-                  >
-                    Delete
+                  <button type="button" className="notification-delete" aria-label={`Delete notification: ${item.title}`}
+                    title="Delete notification" onClick={() => handleNotificationDelete(item._id, item.isRead)}>
+                    <Trash2 size={17} />
                   </button>
-                </div>
+                </article>
               ))}
             </div>
           )}
-        </div>
+        </section>
       )}
-
       <section className="relative overflow-hidden rounded-4xl bg-linear-to-br from-indigo-700 via-violet-700 to-sky-700 p-8 sm:p-10 text-white shadow-xl">
         <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10" />
         <div className="absolute right-20 bottom-0 h-32 w-32 rounded-full bg-cyan-300/15" />
@@ -171,3 +164,4 @@ const Home = () => {
 };
 
 export default Home;
+

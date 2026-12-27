@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
+import PyramidMark from "./PyramidMark";
 import { useAuth } from "../../hooks/useAuth";
 
 const Layout = () => {
@@ -130,11 +131,12 @@ const Layout = () => {
             </button>
           </div>
 
-          <div className="flex items-center px-1">
+          <Link to="/dashboard" className="flex items-center gap-2 px-1 min-w-0" aria-label="Pyramid School home">
+            <PyramidMark className="w-8 h-8 shrink-0" />
             <h1 className="text-sm sm:text-lg md:text-xl font-bold tracking-tight truncate max-w-35 xs:max-w-[190px] sm:max-w-none">
-              🛕 Pyramid School
+              Pyramid School
             </h1>
-          </div>
+          </Link>
 
           <div className="flex items-center gap-2 sm:gap-3 relative" ref={menuRef}>
             <span className="hidden sm:inline-block text-lg sm:text-xl font-bold tracking-tight">

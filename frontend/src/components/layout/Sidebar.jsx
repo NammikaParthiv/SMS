@@ -1,40 +1,7 @@
 import React from "react";
+import PyramidMark from "./PyramidMark";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-
-const SchoolLogo = ({ compact }) => {
-  const sizeClass = compact ? "w-16 h-16" : "w-28 h-28";
-
-  return (
-    <div className={`${sizeClass} relative rounded-[2rem] shadow-2xl overflow-hidden`}>
-      <svg viewBox="0 0 140 140" className="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pyramid logo">
-        <defs>
-          <linearGradient id="pyrBg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#14b8a6" />
-            <stop offset="50%" stopColor="#38bdf8" />
-            <stop offset="100%" stopColor="#6366f1" />
-          </linearGradient>
-          <linearGradient id="pyrFaceSide" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#e0f2fe" />
-            <stop offset="100%" stopColor="#c7d2fe" />
-          </linearGradient>
-          <linearGradient id="pyrSideSide" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0ea5e9" />
-            <stop offset="100%" stopColor="#0b1224" />
-          </linearGradient>
-        </defs>
-
-        <rect x="6" y="6" width="128" height="128" rx="34" fill="url(#pyrBg)" opacity="0.9" />
-        <g transform="translate(20 24)">
-          <polygon points="50,0 108,96 0,96" fill="url(#pyrFaceSide)" stroke="#e2e8f0" strokeWidth="3" />
-          <polygon points="50,0 108,96 65,96" fill="url(#pyrSideSide)" opacity="0.9" />
-          <polygon points="50,0 65,96 35,96" fill="#0b1224" opacity="0.16" />
-          <circle cx="50" cy="36" r="7" fill="#22d3ee" opacity="0.9" />
-        </g>
-      </svg>
-    </div>
-  );
-};
 
 const Sidebar = ({ isOpen, onNavigate, theme }) => {
   const location = useLocation();
@@ -67,6 +34,7 @@ const Sidebar = ({ isOpen, onNavigate, theme }) => {
       { name: "Attendance", icon: "\u{1F4C5}", path: "/attendance" },
       { name: "Assignments", icon: "\u{1F4C4}", path: "/assignments" },
       { name: "Notes", icon: "\u{1F4D6}", path: "/notes" },
+      { name: "Games", icon: "🎮", path: "/games" },
     ],
   };
 
@@ -92,16 +60,19 @@ const Sidebar = ({ isOpen, onNavigate, theme }) => {
           }}
           aria-label="Go to dashboard"
         >
-          <SchoolLogo compact={!isOpen} />
+          <PyramidMark className={isOpen ? "w-20 h-20 drop-shadow-lg" : "w-14 h-14 drop-shadow-md"} />
         </button>
       </div>
 
-      <nav className="flex-1 px-4 mt-3 space-y-2">
+      <nav className="flex-1 min-h-0 overflow-y-auto px-4 mt-3 pb-4 space-y-2" aria-label="Main navigation">
         {menuItems.map((item) => {
-          const isActive = location.pathname === item.path;
+          const isActive = location.pathname === item.path || (item.path === "/games" && location.pathname.startsWith("/games/"));
           return (
             <button
               key={item.name}
+              aria-label={item.name}
+              aria-current={isActive ? "page" : undefined}
+              title={!isOpen ? item.name : undefined}
               onClick={() => {
                 navigate(item.path);
                 onNavigate?.();
@@ -139,3 +110,4 @@ const Sidebar = ({ isOpen, onNavigate, theme }) => {
 };
 
 export default Sidebar;
+

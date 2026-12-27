@@ -22,6 +22,7 @@ import TeacherAssignent from "./pages/teacher/TeacherAssignent";
 import TeacherMarks from "./pages/teacher/TeacherMarks";
 import AssignmentSubmissions from "./pages/teacher/AssignmentSubmissions";
 import StudentDashboard from "./pages/student/StudentDashboard";
+import { GamesPage, GamePlayPage } from "./pages/student/games/Games";
 import Notes from "./pages/Notes";
 import Marks from "./pages/Marks";
 
@@ -62,6 +63,8 @@ function App() {
         <Route element={auth ? <Layout /> : <Navigate to="/" replace />}>
           <Route path="/dashboard" element={<Home />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/games" element={can("student") ? <GamesPage /> : dashboard} />
+          <Route path="/games/:gameId" element={can("student") ? <GamePlayPage /> : dashboard} />
 
           <Route
             path="/assignments"
