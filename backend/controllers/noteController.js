@@ -5,6 +5,7 @@ import TeacherAllocation from "../models/TeacherAllocation.js";
 import User from "../models/User.js";
 import Notification from "../models/Notification.js";
 import { ALLOWED_CLASSES } from "../constants/academicClasses.js";
+import { deleteCloudinaryFile } from "../utils/cloudinaryStorage.js";
 
 const normalizeClass = (value) => String(value || "").trim().toUpperCase();
 const normalizeSubject = (value) => String(value || "").trim();
@@ -54,9 +55,7 @@ export const createNote = async (req, res) => {
       return res.status(403).json({ msg: "You are not allocated to this class and subject" });
     }
 
-    const normalizedPath = req.file.path.replace(/\\/g, "/");
-    // A relative URL keeps uploaded files on the same origin in Docker and locally.
-    const fileUrl = `/${normalizedPath}`;
+    const fileUrl = req.file.path;
     const fileName = req.file.originalname;
     const safeTitle = String(title || fileName).trim();
 
@@ -66,6 +65,8 @@ export const createNote = async (req, res) => {
       title: safeTitle,
       fileUrl,
       fileName,
+      cloudinaryPublicId: req.file.publicId,
+      cloudinaryResourceType: req.file.resourceType,
       uploadedBy: req.user.id,
     });
 
@@ -124,11 +125,16 @@ export const deleteNote = async (req, res) => {
     const note = await Note.findOneAndDelete({ _id: req.params.noteId, uploadedBy: req.user.id });
     if (!note) return res.status(404).json({ msg: "Note not found, or you do not have permission to delete it" });
 
-    const storedFileName = path.basename(String(note.fileUrl || ""));
-    const storedFilePath = path.resolve("uploads", "notes", storedFileName);
-    const notesRoot = path.resolve("uploads", "notes");
-    if (storedFileName && storedFilePath.startsWith(notesRoot) && fs.existsSync(storedFilePath)) {
-      fs.unlinkSync(storedFilePath);
+    if (note.cloudinaryPublicId) {
+      try {
+        await deleteCloudinaryFile(note.cloudinaryPublicId, note.cloudinaryResourceType);
+      } catch (error) {
+        console.error("Cloudinary note cleanup failed:", error.message);
+      }
+    } else if (String(note.fileUrl || "").startsWith("/uploads/notes/")) {
+      const storedFileName = path.basename(note.fileUrl);
+      const storedFilePath = path.resolve("uploads", "notes", storedFileName);
+      if (fs.existsSync(storedFilePath)) fs.unlinkSync(storedFilePath);
     }
 
     return res.status(200).json({ msg: "Note deleted successfully" });

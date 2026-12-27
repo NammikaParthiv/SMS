@@ -27,6 +27,8 @@ const noteSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    cloudinaryPublicId: String,
+    cloudinaryResourceType: String,
     uploadedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

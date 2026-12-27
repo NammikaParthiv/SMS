@@ -220,14 +220,14 @@ const Notes = () => {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
-      <div className="bg-white p-6 sm:p-10 rounded-4xl border border-slate-100 shadow-sm">
+      {(!isStudent || !studentDetailView) && <div className="bg-white p-6 sm:p-10 rounded-4xl border border-slate-100 shadow-sm">
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Class Notes</h1>
         <p className="text-slate-500 mt-2 text-sm sm:text-base font-medium">
           {isTeacher
             ? "Upload and manage notes for your assigned classes."
             : "Browse and study from all notes shared by your teachers."}
         </p>
-      </div>
+      </div>}
 
       {error && (
         <div className="bg-rose-50 border border-rose-200 text-rose-700 px-6 py-4 rounded-2xl text-sm font-bold">

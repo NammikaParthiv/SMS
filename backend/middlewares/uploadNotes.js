@@ -1,37 +1,10 @@
-import fs from "fs";
-import path from "path";
 import multer from "multer";
+import { cloudinaryStorage } from "../utils/cloudinaryStorage.js";
 
-const notesDir = path.join("uploads", "notes");
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    if (!fs.existsSync(notesDir)) {
-      fs.mkdirSync(notesDir, { recursive: true });
-    }
-    cb(null, notesDir);
-  },
-  filename: (req, file, cb) => {
-    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    cb(null, uniqueName + path.extname(file.originalname));
+export default multer({
+  storage: cloudinaryStorage("notes"),
+  fileFilter: (req, file, cb) => {
+    if (["application/pdf", "image/png", "image/jpeg", "image/webp"].includes(file.mimetype)) return cb(null, true);
+    cb(new Error("Only PDF, PNG, JPG and WEBP files are allowed"));
   },
 });
-
-const fileFilter = (req, file, cb) => {
-  const allowed = [
-    "application/pdf",
-    "image/png",
-    "image/jpeg",
-    "image/webp",
-  ];
-
-  if (allowed.includes(file.mimetype)) {
-    cb(null, true);
-  } else {
-    cb(new Error("Only PDF, PNG, JPG, WEBP files are allowed"), false);
-  }
-};
-
-const uploadNotes = multer({ storage, fileFilter });
-
-export default uploadNotes;

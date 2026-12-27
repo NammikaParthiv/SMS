@@ -199,8 +199,7 @@ export const updateStudentPhoto = async (req, res) => {
       return res.status(400).json({ msg: "Photo file is required" });
     }
 
-    const normalizedPath = req.file.path.replace(/\\/g, "/");
-    const photoUrl = `${req.protocol}://${req.get("host")}/${normalizedPath}`;
+    const photoUrl = req.file.path;
 
     student.photo = photoUrl;
     await student.save();

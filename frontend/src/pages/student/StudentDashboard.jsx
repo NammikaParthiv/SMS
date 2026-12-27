@@ -148,13 +148,13 @@ const StudentProfile = () => {
   const presentAngle = (attendancePercent / 100) * 360;
   const attendanceBackground =
     attendancePercent >= 100
-      ? "#2563eb"
-      : `conic-gradient(#2563eb 0deg ${presentAngle}deg, #dbeafe ${presentAngle}deg 360deg)`;
+      ? "#22c55e"
+      : `conic-gradient(#22c55e 0deg ${presentAngle}deg, #dbeafe ${presentAngle}deg 360deg)`;
 
   const submittedCount = Number(student.submittedAssignmentCount || 0);
   const totalAssignments = Number(student.totalAssignmentCount || 0);
   const submissionAngle = totalAssignments ? Math.min(submittedCount / totalAssignments, 1) * 360 : 0;
-  const submissionBackground = `conic-gradient(#2563eb 0deg ${submissionAngle}deg, #dbeafe ${submissionAngle}deg 360deg)`;
+  const submissionBackground = `conic-gradient(#22c55e 0deg ${submissionAngle}deg, #dbeafe ${submissionAngle}deg 360deg)`;
 
   return (
     <div className="student-profile max-w-6xl mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-8 duration-1000">
