@@ -29,7 +29,7 @@ const allowedOrigins = [
   "http://localhost:80",
   "http://localhost:3000",
   "http://localhost:5173",
-  "https://sms-sage-mu.vercel.app",
+  "https://sms27.vercel.app",
   "https://sms-git-main-parthiv-s-projects1.vercel.app",
 ];
 
