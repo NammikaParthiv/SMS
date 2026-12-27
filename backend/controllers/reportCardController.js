@@ -24,13 +24,29 @@ const ensureSpace = (doc, requiredHeight = 60) => {
   }
 };
 
+// Vector version of the school mark used in the application header.
+const drawPyramidMark = (doc, x, y, size) => {
+  doc.save().translate(x, y).scale(size / 80);
+  const tile = doc.linearGradient(2, 2, 78, 78).stop(0, "#2563eb").stop(1, "#1e1b4b");
+  const face = doc.linearGradient(18, 25, 46, 61).stop(0, "#ffffff").stop(1, "#bfdbfe");
+  const side = doc.linearGradient(40, 20, 64, 59).stop(0, "#7dd3fc").stop(1, "#3b82f6");
+  doc.roundedRect(2, 2, 76, 76, 22).fill(tile);
+  doc.path("M40 15 13 57 44 64 67 54Z").fillOpacity(0.25).fill("#0f172a");
+  doc.fillOpacity(1);
+  doc.path("M40 14 13 53 43 60Z").fill(face);
+  doc.path("M40 14 43 60 67 50Z").fill(side);
+  doc.path("M13 53 43 60 67 50 39 55Z").fill("#93c5fd");
+  doc.path("M40 14 31 28 41 26 49 27Z").fill("#fcd34d");
+  doc.path("M24 41 41 45 M30 32 40 35").lineWidth(1.5).strokeColor("#60a5fa").stroke();
+  doc.restore();
+};
+
 const drawSchoolHeader = (doc) => {
   const left = doc.page.margins.left;
   const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
   const y = doc.y;
   doc.roundedRect(left, y, width, 74, 8).fill("#0f2b46");
-  doc.circle(left + 35, y + 37, 20).fill("#ffffff");
-  doc.fillColor("#0f2b46").font("Helvetica-Bold").fontSize(15).text("PS", left + 24, y + 31, { width: 22, align: "center" });
+  drawPyramidMark(doc, left + 13, y + 14, 46);
   doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(19).text("PYRAMID SCHOOL", left + 68, y + 18);
   doc.fillColor("#bfdbfe").font("Helvetica").fontSize(9).text("STUDENT ACADEMIC REPORT", left + 69, y + 45);
   doc.fillColor("#dbeafe").font("Helvetica").fontSize(8).text(`ISSUED ${formatDate(new Date()).toUpperCase()}`, left + width - 132, y + 33, { width: 116, align: "right" });

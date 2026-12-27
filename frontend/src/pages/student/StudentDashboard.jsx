@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
+import { BarChart3, GraduationCap } from "lucide-react";
+import "./studentProfile.css";
 import {
   deleteStudentProfilePhoto,
   getReportCardUrl,
@@ -146,18 +148,16 @@ const StudentProfile = () => {
   const presentAngle = (attendancePercent / 100) * 360;
   const attendanceBackground =
     attendancePercent >= 100
-      ? "#22c55e"
-      : `conic-gradient(#22c55e 0deg ${presentAngle}deg, #ef4444 ${presentAngle}deg 360deg)`;
+      ? "#2563eb"
+      : `conic-gradient(#2563eb 0deg ${presentAngle}deg, #dbeafe ${presentAngle}deg 360deg)`;
 
-  const pendingTasks = Number(student.pendingTasks || 0);
-  const pendingPercent = Math.min(pendingTasks * 10, 100); // scale 0-10+ tasks into ring
-  const pendingAngle = (pendingPercent / 100) * 360;
-  const pendingBackground = pendingTasks === 0
-    ? "#22c55e"
-    : `conic-gradient(#f59e0b 0deg ${pendingAngle}deg, #e2e8f0 ${pendingAngle}deg 360deg)`;
+  const submittedCount = Number(student.submittedAssignmentCount || 0);
+  const totalAssignments = Number(student.totalAssignmentCount || 0);
+  const submissionAngle = totalAssignments ? Math.min(submittedCount / totalAssignments, 1) * 360 : 0;
+  const submissionBackground = `conic-gradient(#2563eb 0deg ${submissionAngle}deg, #dbeafe ${submissionAngle}deg 360deg)`;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+    <div className="student-profile max-w-6xl mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-8 duration-1000">
       {isAdminObserver && (
         <div className="observer-profile-banner">
           <p className="observer-profile-badge">Observer Mode</p>
@@ -165,13 +165,14 @@ const StudentProfile = () => {
         </div>
       )}
 
-      <div className="relative bg-white p-12 rounded-[3rem] border border-slate-200 shadow-xl flex flex-col md:flex-row justify-between items-center overflow-hidden">
+      <div className="student-profile-hero relative bg-white p-12 rounded-[3rem] border border-slate-200 shadow-xl flex flex-col md:flex-row justify-between items-center overflow-hidden">
         <div className="relative z-10 text-center md:text-left">
+          <div className="profile-eyebrow"><GraduationCap size={17} /> Student profile</div>
           <h1 className="text-6xl font-black text-slate-900 tracking-tighter leading-none uppercase">
             {student.name}
           </h1>
           <div className="mt-5 flex flex-col md:flex-row md:items-end md:gap-4">
-            <p className="text-4xl md:text-5xl font-black text-indigo-600 uppercase leading-none">
+            <p className="text-4xl md:text-5xl font-black text-blue-600 uppercase leading-none">
               Class {classLabel}
             </p>
             <p className="text-xl font-extrabold text-slate-600 tracking-wide md:pb-1">
@@ -180,10 +181,7 @@ const StudentProfile = () => {
           </div>
         </div>
 
-        <div className="relative mt-8 md:mt-0 flex flex-col items-center gap-3">
-          <div className="text-xs font-black text-slate-500 uppercase tracking-widest">
-            Roll No: {rollLabel}
-          </div>
+        <div className="relative z-10 mt-8 md:mt-0 flex flex-col items-center gap-3">
           <input
             ref={photoInputRef}
             type="file"
@@ -205,7 +203,6 @@ const StudentProfile = () => {
               <img src={student.photo} alt={student.name} className="w-full h-full object-cover" />
             ) : (
               <div className="default-profile-avatar">
-                <div className="default-profile-avatar__ring"></div>
                 <svg viewBox="0 0 24 24" className="default-profile-avatar__icon" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <circle cx="12" cy="8" r="3.1" />
                   <path d="M5.2 18.6C6.5 16.1 8.8 14.7 12 14.7C15.2 14.7 17.5 16.1 18.8 18.6" strokeLinecap="round" />
@@ -242,8 +239,8 @@ const StudentProfile = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-          <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest block">
+        <div className="profile-metric bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+          <span className="text-xl font-bold text-blue-600 block">
             Attendance
           </span>
           <div className="mt-6 flex items-center justify-center">
@@ -264,15 +261,15 @@ const StudentProfile = () => {
           </div>
         </div>
 
-        <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-          <span className="text-[10px] font-black text-amber-500 uppercase tracking-widest block">
-            Pending Submissions
+        <div className="profile-metric profile-metric--pending bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+          <span className="text-xl font-bold text-blue-600 block">
+            Assignment Submissions
           </span>
           <div className="mt-6 flex items-center justify-center">
-            <div className="relative rounded-full shadow-md transition-transform duration-300 hover:scale-105" style={{ width: circleSize, height: circleSize, background: pendingBackground }} title={`${pendingTasks} pending task(s)`}>
+            <div className="relative rounded-full shadow-md" style={{ width: circleSize, height: circleSize, background: submissionBackground }} title={`${submittedCount} of ${totalAssignments} assignments submitted`}>
               <div className="absolute inset-8 rounded-full bg-white flex flex-col items-center justify-center">
-                <span className="text-3xl font-black text-slate-900">{pendingTasks}</span>
-                <span className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Pending</span>
+                <span className="text-3xl font-black text-slate-900">{submittedCount} / {totalAssignments}</span>
+                <span className="mt-1 text-sm font-semibold text-slate-500">Submitted</span>
               </div>
             </div>
           </div>
@@ -281,24 +278,24 @@ const StudentProfile = () => {
 
       <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
         <div className="flex items-center gap-4">
-          <span className="text-sm md:text-base font-black text-indigo-500 uppercase tracking-widest">
+          <span className="text-sm md:text-base font-black text-blue-600 uppercase tracking-widest">
             Average Marks
           </span>
           <span className="text-4xl font-black text-slate-900">{student.average || 0}%</span>
           <div className="h-2 rounded-full bg-slate-100 overflow-hidden flex-1">
-            <div className="h-full bg-indigo-600" style={{ width: `${student.average || 0}%` }}></div>
+            <div className="h-full bg-blue-600" style={{ width: `${student.average || 0}%` }}></div>
           </div>
         </div>
       </div>
 
-      <div className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm">
+      <div className="profile-metric bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h3 className="text-2xl font-black text-slate-900 tracking-tight">Marks Analysis</h3>
             <p className="text-slate-500 text-sm font-medium">Exam-wise percentages (trend)</p>
           </div>
-          <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-2xl">
-            {"\u{1F4CA}"}
+          <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl">
+            <BarChart3 size={24} />
           </div>
         </div>
         {examTrend.length === 0 ? (
@@ -332,8 +329,8 @@ const StudentProfile = () => {
                 <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="min-w-full">
                   <defs>
                     <linearGradient id="studentMarksGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#6366F1" stopOpacity="0.32" />
-                      <stop offset="100%" stopColor="#6366F1" stopOpacity="0.06" />
+                      <stop offset="0%" stopColor="#2563EB" stopOpacity="0.32" />
+                      <stop offset="100%" stopColor="#2563EB" stopOpacity="0.06" />
                     </linearGradient>
                   </defs>
 
@@ -342,7 +339,7 @@ const StudentProfile = () => {
                   <path d={areaPath} fill="url(#studentMarksGradient)" stroke="none" />
                   <polyline
                     fill="none"
-                    stroke="#4F46E5"
+                    stroke="#2563EB"
                     strokeWidth="3"
                     points={points.map((p) => `${p.x},${p.y}`).join(" ")}
                   />
@@ -352,8 +349,8 @@ const StudentProfile = () => {
                     const delta = prev ? Math.round((p.percent - prev.percent) * 10) / 10 : null;
                     return (
                       <g key={p.name} className="cursor-default">
-                        <circle cx={p.x} cy={p.y} r={7} fill="#EEF2FF" stroke="#312E81" strokeWidth="2" />
-                        <circle cx={p.x} cy={p.y} r={3.5} fill="#4F46E5" />
+                        <circle cx={p.x} cy={p.y} r={7} fill="#EFF6FF" stroke="#1E40AF" strokeWidth="2" />
+                        <circle cx={p.x} cy={p.y} r={3.5} fill="#2563EB" />
                         <text
                           x={p.x}
                           y={p.y - 14}
@@ -404,7 +401,7 @@ const StudentProfile = () => {
 
         <button
           onClick={() => window.open(getReportCardUrl(student._id), "_blank")}
-          className="flex items-center gap-4 px-10 py-5 bg-white text-slate-900 rounded-[1.5rem] font-black uppercase text-xs tracking-[0.2em] hover:bg-indigo-500 hover:text-white transition-all shadow-xl"
+          className="flex items-center gap-4 px-10 py-5 bg-white text-slate-900 rounded-[1.5rem] font-black uppercase text-xs tracking-[0.2em] hover:bg-blue-500 hover:text-white transition-all shadow-xl"
         >
           Download Progress Card
         </button>
@@ -414,3 +411,4 @@ const StudentProfile = () => {
 };
 
 export default StudentProfile;
+

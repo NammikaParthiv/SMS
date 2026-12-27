@@ -406,12 +406,12 @@ const Notes = () => {
                             setSelectedSubject(subject);
                             setStudentDetailView(true);
                           }}
-                          className="rounded-3xl p-6 sm:p-8 h-48 sm:h-56 border border-slate-200 bg-slate-50 hover:-translate-y-1.5 hover:shadow-xl hover:border-indigo-200 transition-all flex flex-col justify-between text-left cursor-pointer"
+                          className="rounded-3xl p-4 sm:p-8 h-40 sm:h-48 border border-slate-200 bg-slate-50 hover:-translate-y-1.5 hover:shadow-xl hover:border-indigo-200 transition-all flex flex-col items-center justify-center gap-3 text-center cursor-pointer"
                         >
-                          <span className="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
+                          <span className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
                             {subjectLabelWithEmoji(subject)}
                           </span>
-                          <span className="text-xs sm:text-sm font-black uppercase tracking-widest text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-xl w-fit">
+                          <span className="text-lg sm:text-xl font-bold text-indigo-600 leading-snug">
                             {notesBySubject[subject]?.length || 0} Notes
                           </span>
                         </button>

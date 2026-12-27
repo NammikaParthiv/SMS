@@ -126,7 +126,7 @@ const Home = () => {
                   </button>
                   <button type="button" className="notification-delete" aria-label={`Delete notification: ${item.title}`}
                     title="Delete notification" onClick={() => handleNotificationDelete(item._id, item.isRead)}>
-                    <Trash2 size={17} />
+                    <Trash2 size={21} />
                   </button>
                 </article>
               ))}

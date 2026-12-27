@@ -1,0 +1,32 @@
+.student-profile-hero {
+  background-image: linear-gradient(115deg, #ffffff 5%, #eff6ff 55%, #bfdbfe 100%);
+  border-color: #c8d9ef;
+}
+.profile-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .4rem .75rem;
+  margin-bottom: .85rem;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.profile-metric { position: relative; overflow: hidden; }
+.profile-metric::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.5rem;
+  right: 1.5rem;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, #2563eb, #38bdf8, transparent);
+}
+.theme-dark .student-profile-hero { background-image: linear-gradient(115deg, #172033, #1e3154 65%, #203b69); }
+.theme-dark .profile-eyebrow { color: #bfdbfe; background: #1e3a5f; border-color: #355b8b; }

@@ -89,7 +89,6 @@ export function GamesPage() {
       </div>
       <div className="games-section-heading">
         <div><h2>Choose a game</h2><p>Pick a game and start playing.</p></div>
-        <span className="games-count">{games.length} games</span>
       </div>
       <div className="games-grid">
         {games.map((game) => (

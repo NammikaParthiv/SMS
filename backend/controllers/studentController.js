@@ -33,6 +33,7 @@ const buildStudentProfilePayload = async (studentDoc) => {
   const assignedIds = classAssignments.map((a) => a._id.toString());
   const submittedIds = new Set(submittedAssignments.map((s) => s.assignment.toString()));
   const pendingTasks = assignedIds.filter((taskId) => !submittedIds.has(taskId)).length;
+  const submittedAssignmentCount = assignedIds.length - pendingTasks;
 
   return {
     _id: studentDoc._id,
@@ -49,6 +50,8 @@ const buildStudentProfilePayload = async (studentDoc) => {
     attendanceAbsentDays: absentAttendance,
     attendanceTotalDays: totalAttendance,
     pendingTasks,
+    submittedAssignmentCount,
+    totalAssignmentCount: assignedIds.length,
     marks: marksDocs.map((m) => ({
       subject: m.subject,
       score: m.marksObtained,
