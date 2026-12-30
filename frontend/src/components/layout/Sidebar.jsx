@@ -44,13 +44,15 @@ const Sidebar = ({ isOpen, onNavigate, theme }) => {
     <div
       className={`${
         isOpen ? "w-72" : "w-24"
-      } h-screen sticky top-0 transition-all duration-300 flex flex-col z-20 hover:cursor-pointer border-r ${
+      } h-screen sticky top-0 transition-[width] duration-300 flex flex-col z-20 border-r ${
         isDark
-          ? "bg-slate-900 text-slate-100 border-slate-800"
-          : "bg-white text-slate-700 border-slate-200 shadow-sm"
+          ? "bg-[linear-gradient(165deg,#172554_0%,#0f172a_38%,#0b1224_100%)] text-slate-100 border-blue-950 shadow-[5px_0_22px_#02061730]"
+          : "bg-[linear-gradient(165deg,#eff6ff_0%,#f8fbff_38%,#e8f1ff_100%)] text-slate-700 border-blue-200/80 shadow-[4px_0_18px_#1e40af0d]"
       }`}
     >
-      <div className="px-4 pt-5 pb-5">
+      <div className={`mx-3 mt-4 rounded-3xl border px-2 py-4 ${isDark
+        ? "border-blue-400/15 bg-[linear-gradient(135deg,#1e3a5f,#17233e)] shadow-[0_8px_20px_#02061730]"
+        : "border-blue-200/80 bg-[linear-gradient(135deg,#ffffff,#dbeafe)] shadow-[0_6px_16px_#2563eb12]"}`}>
         <button
           type="button"
           className="w-full flex items-center justify-center cursor-pointer"
@@ -64,7 +66,7 @@ const Sidebar = ({ isOpen, onNavigate, theme }) => {
         </button>
       </div>
 
-      <nav className="flex-1 min-h-0 overflow-y-auto px-4 mt-3 pb-4 space-y-2" aria-label="Main navigation">
+      <nav className="flex-1 min-h-0 overflow-y-auto px-3 mt-5 pb-4 space-y-2" aria-label="Main navigation">
         {menuItems.map((item) => {
           const isActive = location.pathname === item.path || (item.path === "/games" && location.pathname.startsWith("/games/"));
           return (
@@ -77,27 +79,28 @@ const Sidebar = ({ isOpen, onNavigate, theme }) => {
                 navigate(item.path);
                 onNavigate?.();
               }}
-              className={`w-full flex items-center h-14 px-4 rounded-2xl transition-all duration-200 group cursor-pointer ${
+              className={`relative w-full flex items-center h-14 rounded-2xl transition-[background,box-shadow,color] duration-200 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${isOpen ? "px-3" : "justify-center"} ${
                 isActive
-                  ? "bg-sky-600 text-white shadow-lg shadow-sky-600/25"
+                  ? "bg-[linear-gradient(110deg,#1d4ed8,#2563eb_55%,#0284c7)] text-white shadow-[0_6px_16px_#2563eb38] ring-1 ring-blue-400/40"
                   : isDark
-                  ? "text-slate-200 hover:bg-white/10 hover:text-white"
-                  : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                  ? "text-blue-100/85 hover:bg-blue-400/10 hover:text-white"
+                  : "text-slate-700 hover:bg-blue-100/80 hover:text-blue-900"
               }`}
             >
+              {isActive && <span aria-hidden="true" className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-sky-200" />}
               <span
-                className={`w-8 h-8 rounded-lg flex items-center justify-center text-lg ${
+                className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-lg transition-colors ${
                   isActive
-                    ? "bg-white/20 text-white"
+                    ? "bg-white/20 text-white ring-1 ring-white/20"
                     : isDark
-                    ? "bg-white/10 text-white"
-                    : "bg-slate-100 text-slate-800"
+                    ? "bg-blue-400/10 text-white group-hover:bg-blue-400/20"
+                    : "bg-white/80 text-blue-900 ring-1 ring-blue-200/70 group-hover:bg-white"
                 }`}
               >
                 {item.icon}
               </span>
               {isOpen && (
-                <span className="ml-4 font-bold text-sm tracking-wide">
+                <span className="ml-3 font-semibold text-sm tracking-wide">
                   {item.name}
                 </span>
               )}

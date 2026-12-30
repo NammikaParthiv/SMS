@@ -1,15 +1,46 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { BarChart3, GraduationCap } from "lucide-react";
 import "./studentProfile.css";
 import {
   deleteStudentProfilePhoto,
   getReportCardUrl,
-  getMyStats,
-  getStudentProfile,
+  getBasicStudentProfile,
+  getProfileSection,
   uploadStudentProfilePhoto,
 } from "../../api/axios";
 import { useAuth } from "../../hooks/useAuth";
+
+function LazyProfileSection({ section, studentId, onLoaded, children }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+  const [status, setStatus] = useState("loading");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!ref.current) return;
+    if (!("IntersectionObserver" in window)) { setVisible(true); return; }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
+    }, { rootMargin: "200px" });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!visible) return;
+    let cancelled = false;
+    getProfileSection(studentId, section).then(({ data }) => {
+      if (cancelled) return;
+      onLoaded(data.student || data);
+      setStatus("ready");
+    }).catch(() => { if (!cancelled) setStatus("error"); });
+    return () => { cancelled = true; };
+  }, [visible, studentId, section, onLoaded, attempt]);
+  return <div ref={ref} className="min-w-0">
+    {status === "ready" ? children : <div className="min-h-48 rounded-[2rem] border border-blue-100 bg-blue-50/70 p-6 text-sm font-semibold text-blue-700">
+      {status === "error" ? <button type="button" onClick={() => { setStatus("loading"); setAttempt(n => n + 1); }}>Couldn’t load this section. Retry</button> : "Loading section…"}
+    </div>}
+  </div>;
+}
 
 const StudentProfile = () => {
   const { id } = useParams();
@@ -21,6 +52,7 @@ const StudentProfile = () => {
   const [uploadError, setUploadError] = useState("");
   const [showPhotoActions, setShowPhotoActions] = useState(false);
   const photoInputRef = useRef(null);
+  const mergeSection = useCallback((data) => setStudent(prev => prev ? { ...prev, ...data } : prev), []);
 
   const role = auth?.role?.toLowerCase();
   const isAdminObserver = role === "admin" && Boolean(id);
@@ -28,13 +60,8 @@ const StudentProfile = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        if (id) {
-          const response = await getStudentProfile(id);
-          setStudent(response.data);
-        } else {
-          const response = await getMyStats();
-          setStudent(response.data?.student || null);
-        }
+        const response = await getBasicStudentProfile(id);
+        setStudent(response.data?.student || response.data || null);
       } catch (error) {
         console.error("Error fetching student details:", error);
       } finally {
@@ -239,6 +266,7 @@ const StudentProfile = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <LazyProfileSection key={`${id || "self"}-attendance`} section="attendance" studentId={id} onLoaded={mergeSection}>
         <div className="profile-metric bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
           <span className="text-xl font-bold text-blue-600 block">
             Attendance
@@ -261,6 +289,8 @@ const StudentProfile = () => {
           </div>
         </div>
 
+        </LazyProfileSection>
+        <LazyProfileSection key={`${id || "self"}-assignments`} section="assignments" studentId={id} onLoaded={mergeSection}>
         <div className="profile-metric profile-metric--pending bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
           <span className="text-xl font-bold text-blue-600 block">
             Assignment Submissions
@@ -274,8 +304,11 @@ const StudentProfile = () => {
             </div>
           </div>
         </div>
+        </LazyProfileSection>
       </div>
 
+      <LazyProfileSection key={`${id || "self"}-marks`} section="marks" studentId={id} onLoaded={mergeSection}>
+      <div className="space-y-10">
       <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
         <div className="flex items-center gap-4">
           <span className="text-sm md:text-base font-black text-blue-600 uppercase tracking-widest">
@@ -393,6 +426,8 @@ const StudentProfile = () => {
         )}
       </div>
 
+      </div>
+      </LazyProfileSection>
       <div className="relative bg-slate-900 rounded-[3rem] p-12 text-white shadow-2xl flex flex-col md:flex-row justify-between items-center gap-8">
         <div className="max-w-md text-center md:text-left">
           <h2 className="text-3xl font-black tracking-tight mb-2 italic">Official Progress Report</h2>

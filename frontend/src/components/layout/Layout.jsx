@@ -86,20 +86,21 @@ const Layout = () => {
         }`}
       >
         <header
-          className={`h-16 sm:h-19 px-3 sm:px-6 flex items-center justify-between border-b shrink-0 transition-colors duration-200 ${
+          className={`relative z-20 h-16 sm:h-19 px-3 sm:px-6 flex items-center justify-between border-b shrink-0 transition-colors duration-200 ${
             theme === "dark"
-              ? "bg-slate-900 border-slate-800 text-white"
-              : "bg-white border-slate-300 text-slate-900"
+              ? "bg-[linear-gradient(110deg,#172554,#0f172a_55%,#162844)] border-blue-900/70 text-white shadow-[0_4px_16px_#02061735]"
+              : "bg-[linear-gradient(110deg,#eaf3ff,#ffffff_48%,#e0edff)] border-blue-200 text-slate-900 shadow-[0_4px_16px_#1e40af12]"
           }`}
         >
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,#60a5fa,transparent)] opacity-70" />
           <div className="flex items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(!isSidebarOpen)}
-              className={`p-2 rounded-lg border text-sm transition-all duration-150 active:scale-95 cursor-pointer ${
+              className={`p-2 rounded-xl border text-sm transition-all duration-150 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-500 ${
                 theme === "dark"
-                  ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
-                  : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200"
+                  ? "border-blue-800 bg-blue-950/70 text-blue-100 hover:bg-blue-900"
+                  : "border-blue-200 bg-white/80 text-blue-900 shadow-sm hover:bg-blue-100"
               }`}
               aria-label="Toggle sidebar"
             >
@@ -111,10 +112,10 @@ const Layout = () => {
             <button
               type="button"
               onClick={toggleTheme}
-              className={`p-2 rounded-lg border text-sm transition-all duration-150 active:scale-95 cursor-pointer ${
+              className={`p-2 rounded-xl border text-sm transition-all duration-150 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-500 ${
                 theme === "dark"
-                  ? "border-slate-700 bg-slate-800 text-yellow-400 hover:bg-slate-700"
-                  : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200"
+                  ? "border-blue-800 bg-blue-950/70 text-yellow-300 hover:bg-blue-900"
+                  : "border-blue-200 bg-white/80 text-blue-900 shadow-sm hover:bg-blue-100"
               }`}
               aria-label="Toggle theme"
             >
@@ -131,9 +132,9 @@ const Layout = () => {
             </button>
           </div>
 
-          <Link to="/dashboard" className="flex items-center gap-2 px-1 min-w-0" aria-label="Pyramid School home">
-            <PyramidMark className="w-8 h-8 shrink-0" />
-            <h1 className="text-sm sm:text-lg md:text-xl font-bold tracking-tight truncate max-w-35 xs:max-w-[190px] sm:max-w-none">
+          <Link to="/dashboard" className="flex items-center gap-2 px-1 min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-blue-500" aria-label="Pyramid School home">
+            <PyramidMark className="w-8 h-8 shrink-0 drop-shadow-sm" />
+            <h1 className={`text-sm sm:text-lg md:text-xl font-bold tracking-tight truncate max-w-35 xs:max-w-[190px] sm:max-w-none ${theme === "dark" ? "text-blue-100" : "text-blue-950"}`}>
               Pyramid School
             </h1>
           </Link>
@@ -146,10 +147,10 @@ const Layout = () => {
             <button
               type="button"
               onClick={() => setShowLogoutMenu((prev) => !prev)}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center font-bold text-sm transition-all duration-150 active:scale-95 cursor-pointer ${
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center font-bold text-sm transition-all duration-150 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-500 ${
                 theme === "dark"
-                  ? "bg-slate-800 text-teal-300 border-slate-700 hover:bg-slate-700"
-                  : "bg-slate-800 text-white border-slate-900 hover:bg-slate-700"
+                  ? "bg-[linear-gradient(135deg,#1e40af,#172554)] text-blue-100 border-blue-700 hover:brightness-110"
+                  : "bg-[linear-gradient(135deg,#2563eb,#1e3a8a)] text-white border-blue-400 shadow-[0_4px_10px_#2563eb30] hover:brightness-110"
               }`}
               aria-label="User menu"
             >

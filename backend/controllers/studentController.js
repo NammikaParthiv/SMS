@@ -62,6 +62,45 @@ const buildStudentProfilePayload = async (studentDoc) => {
   };
 };
 
+const basicProfile = (student) => ({
+  _id: student._id, name: student.name, email: student.email, role: student.role,
+  classAssigned: student.classAssigned || "UNASSIGNED",
+  class: student.classAssigned || "UNASSIGNED",
+  rollNumber: student.rollNumber || null, photo: student.photo || null,
+});
+
+const profileSection = async (student, section) => {
+  const studentId = student._id;
+  if (section === "attendance") {
+    const total = await Attendance.countDocuments({ student: studentId });
+    const present = await Attendance.countDocuments({ student: studentId, status: "present" });
+    return { attendance: total ? Number((present / total * 100).toFixed(2)) : 0,
+      attendancePresentDays: present, attendanceAbsentDays: total - present, attendanceTotalDays: total };
+  }
+  if (section === "assignments") {
+    const assignments = await Assignment.find({ classAssigned: student.classAssigned || "UNASSIGNED" }).select("_id").lean();
+    const submitted = await Submission.countDocuments({ student: studentId, assignment: { $in: assignments.map(a => a._id) } });
+    return { submittedAssignmentCount: submitted, totalAssignmentCount: assignments.length, pendingTasks: assignments.length - submitted };
+  }
+  if (section === "marks") {
+    const marks = await Marks.find({ student: studentId }).sort({ createdAt: -1 }).lean();
+    const obtained = marks.reduce((sum, m) => sum + m.marksObtained, 0);
+    const max = marks.reduce((sum, m) => sum + m.maxMarks, 0);
+    return { average: max ? Number((obtained / max * 100).toFixed(2)) : 0,
+      marks: marks.map(m => ({ subject: m.subject, score: m.marksObtained, total: m.maxMarks, examName: m.examName, createdAt: m.createdAt })) };
+  }
+  return null;
+};
+
+const requestedProfile = async (student, query) => {
+  if (query.section) return profileSection(student, query.section);
+  if (query.basic === "true") {
+    await ensureRollNumberForStudent(student);
+    return basicProfile(student);
+  }
+  return buildStudentProfilePayload(student);
+};
+
 export const getAllStudents = async (req, res) => {
   try {
     const { q, name, classAssigned } = req.query;
@@ -138,7 +177,8 @@ export const getStudentById = async (req, res) => {
       return res.status(404).json({ msg: "Student not found" });
     }
 
-    const profile = await buildStudentProfilePayload(student);
+    const profile = await requestedProfile(student, req.query);
+    if (!profile) return res.status(400).json({ msg: "Unknown profile section" });
     res.status(200).json(profile);
   } catch {
     res.status(500).json({ msg: "Server error fetching profile" });
@@ -154,11 +194,12 @@ export const getStudentDashboard = async (req, res) => {
     }
 
     await ensureRollNumberForStudent(student);
-    const profile = await buildStudentProfilePayload(student);
+    const profile = await requestedProfile(student, req.query);
+    if (!profile) return res.status(400).json({ msg: "Unknown profile section" });
 
     res.status(200).json({
       student: profile,
-      marks: profile.marks,
+      marks: profile.marks || [],
     });
   } catch {
     res.status(500).json({ msg: "Server Error" });

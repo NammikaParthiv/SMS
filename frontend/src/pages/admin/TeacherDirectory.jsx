@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import DirectoryPagination, { useDirectoryPagination } from "../../components/common/DirectoryPagination";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   approveTeacherAccess,
   createTeacherAllocation,
@@ -16,19 +17,19 @@ const formatCap = (value) => {
 };
 
 const TeacherDirectory = () => {
-  const [teachers, setTeachers] = React.useState([]);
-  const [allocations, setAllocations] = React.useState([]);
-  const [pendingApprovals, setPendingApprovals] = React.useState([]);
-  const [classes, setClasses] = React.useState([]);
-  const [selectedClasses, setSelectedClasses] = React.useState({});
-  const [searchTerm, setSearchTerm] = React.useState("");
-  const [loading, setLoading] = React.useState(true);
-  const [allocatingId, setAllocatingId] = React.useState("");
-  const [deletingId, setDeletingId] = React.useState("");
-  const [error, setError] = React.useState("");
-  const [success, setSuccess] = React.useState("");
+  const [teachers, setTeachers] = useState([]);
+  const [allocations, setAllocations] = useState([]);
+  const [pendingApprovals, setPendingApprovals] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [selectedClasses, setSelectedClasses] = useState({});
+  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [allocatingId, setAllocatingId] = useState("");
+  const [deletingId, setDeletingId] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const load = React.useCallback(async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
 
@@ -51,7 +52,7 @@ const TeacherDirectory = () => {
     }
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     load();
   }, [load]);
 
@@ -130,6 +131,8 @@ const TeacherDirectory = () => {
     [teachers, searchTerm],
   );
 
+  const pagination = useDirectoryPagination(filtered);
+
   const handleDeleteTeacher = async (teacher) => {
     const confirmed = window.confirm(`Delete ${teacher.name}? This cannot be undone.`);
     if (!confirmed) return;
@@ -160,9 +163,13 @@ const TeacherDirectory = () => {
         </div>
           <input
             type="text"
+            value={searchTerm}
             placeholder="Search teacher..."
             className="pl-6 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 w-full md:w-80 font-bold text-sm text-slate-800 placeholder:text-[#696969]"
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              pagination.setPage(1);
+            }}
           />
       </div>
 
@@ -265,49 +272,52 @@ const TeacherDirectory = () => {
         ) : filtered.length === 0 ? (
           <div className="p-8 text-slate-500 font-semibold">No teacher found.</div>
         ) : (
-          <table className="w-full text-left">
-            <thead className="bg-slate-50/50 border-b border-slate-100">
-              <tr>
-                <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Teacher</th>
-                <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Email</th>
-                <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Subject</th>
-                <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Classes</th>
-                <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Allocation Subjects</th>
-                <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50">
-              {filtered.map((teacher) => {
-                const stats = allocationMap.get(teacher._id);
-                const classes = stats ? Array.from(stats.classes).sort((a, b) => a.localeCompare(b)) : [];
-                const subjects = stats ? Array.from(stats.subjects).sort((a, b) => a.localeCompare(b)) : [];
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="bg-slate-50/50 border-b border-slate-100">
+                <tr>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Teacher</th>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Email</th>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Subject</th>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Classes</th>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Allocation Subjects</th>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50">
+                {pagination.visibleItems.map((teacher) => {
+                  const stats = allocationMap.get(teacher._id);
+                  const classes = stats ? Array.from(stats.classes).sort((a, b) => a.localeCompare(b)) : [];
+                  const subjects = stats ? Array.from(stats.subjects).sort((a, b) => a.localeCompare(b)) : [];
 
-                return (
-                  <tr key={teacher._id} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="p-6 font-bold text-slate-800">{teacher.name}</td>
-                    <td className="p-6 text-sm font-medium text-slate-500">{teacher.email}</td>
-                    <td className="p-6 text-sm font-semibold text-slate-700">{formatCap(teacher.teacherSubject)}</td>
-                    <td className="p-6 text-sm font-black text-indigo-600">
-                      {classes.length ? classes.join(", ") : "Not Allocated"}
-                    </td>
-                    <td className="p-6 text-sm text-slate-600 font-semibold">
-                      {subjects.length ? subjects.join(", ") : "Not Allocated"}
-                    </td>
-                    <td className="p-6 text-right">
-                      <button
-                        onClick={() => handleDeleteTeacher(teacher)}
-                        className="text-[10px] font-black uppercase tracking-widest text-rose-600 hover:underline"
-                        disabled={deletingId === teacher._id}
-                      >
-                        {deletingId === teacher._id ? "Deleting..." : "Delete"}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                  return (
+                    <tr key={teacher._id} className="hover:bg-slate-50/50 transition-colors">
+                      <td className="p-6 font-bold text-slate-800">{teacher.name}</td>
+                      <td className="p-6 text-sm font-medium text-slate-500">{teacher.email}</td>
+                      <td className="p-6 text-sm font-semibold text-slate-700">{formatCap(teacher.teacherSubject)}</td>
+                      <td className="p-6 text-sm font-black text-indigo-600">
+                        {classes.length ? classes.join(", ") : "Not Allocated"}
+                      </td>
+                      <td className="p-6 text-sm text-slate-600 font-semibold">
+                        {subjects.length ? subjects.join(", ") : "Not Allocated"}
+                      </td>
+                      <td className="p-6 text-right">
+                        <button
+                          onClick={() => handleDeleteTeacher(teacher)}
+                          className="text-[10px] font-black uppercase tracking-widest text-rose-600 hover:underline"
+                          disabled={deletingId === teacher._id}
+                        >
+                          {deletingId === teacher._id ? "Deleting..." : "Delete"}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
+        {!loading && <DirectoryPagination pagination={pagination} />}
       </div>
     </div>
   );

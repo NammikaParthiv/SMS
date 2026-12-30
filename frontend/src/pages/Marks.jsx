@@ -114,9 +114,9 @@ const Marks = () => {
             </div>
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-7">
+          <div className="grid grid-cols-1 lg:grid-cols-[42fr_58fr] gap-7">
             {/* Exam list */}
-            <div className="lg:w-2/3 space-y-4">
+            <div className="min-w-0 space-y-3">
               <h3 className="text-xs font-black text-slate-500 uppercase tracking-[0.2em] mb-6 ml-2">
                 Select exam to view subjects
               </h3>
@@ -124,15 +124,15 @@ const Marks = () => {
                 <div
                   key={exam.examName}
                   onClick={() => setSelectedExamIndex(i)}
-                  className={`p-6 rounded-[2rem] border transition-all duration-300 cursor-pointer flex justify-between items-center group ${
+                  className={`p-4 rounded-2xl border transition-all duration-300 cursor-pointer flex justify-between items-center gap-2 group ${
                     selectedExamIndex === i
                       ? "bg-white border-indigo-200 shadow-xl translate-x-2"
                       : "bg-white/60 border-transparent hover:border-indigo-100 opacity-85 hover:opacity-100"
                   }`}
                 >
-                  <div className="flex items-center gap-5">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl transition-colors ${
+                      className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-lg transition-colors ${
                         selectedExamIndex === i ? "bg-indigo-600 text-white shadow-md shadow-indigo-200" : "bg-indigo-50 text-indigo-400 group-hover:bg-indigo-100"
                       }`}
                     >
@@ -146,7 +146,7 @@ const Marks = () => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-black text-slate-800">{exam.percentage || 0}%</p>
+                    <p className="text-lg font-black text-slate-800">{exam.percentage || 0}%</p>
                     <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-tighter">Score</p>
                   </div>
                 </div>
@@ -154,14 +154,11 @@ const Marks = () => {
             </div>
 
             {/* Subject details */}
-            <div className="lg:w-1/3">
-              <div className="bg-slate-900 p-10 rounded-[3.5rem] text-white shadow-2xl sticky top-12 border border-white/5">
+            <div className="min-w-0">
+              <div className="bg-slate-900 p-6 sm:p-10 rounded-[2.5rem] text-white shadow-2xl sticky top-12 border border-white/5">
                 {selectedExam ? (
                   <>
-                    <div className="mb-10 text-center">
-                      <div className="inline-block p-4 bg-white/5 rounded-3xl mb-4">
-                        <span className="text-3xl font-black text-indigo-300">{selectedExam.percentage || 0}%</span>
-                      </div>
+                    <div className="mb-8">
                       <h3 className="text-xl font-black tracking-tight">{selectedExam.examName}</h3>
                       <p className="text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em] mt-2">Subject Breakdown</p>
                     </div>
@@ -189,6 +186,10 @@ const Marks = () => {
                           </div>
                         );
                       })}
+                    </div>
+                    <div className="mt-8 flex items-center justify-between rounded-2xl border border-indigo-400/25 bg-indigo-400/10 p-5">
+                      <span className="font-bold text-indigo-200">Exam Average</span>
+                      <span className="text-2xl font-black text-indigo-300">{selectedExam.percentage || 0}%</span>
                     </div>
                   </>
                 ) : (

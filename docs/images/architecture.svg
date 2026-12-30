@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="510" viewBox="0 0 1000 510" role="img" aria-labelledby="title desc">
+  <title id="title">School Management System architecture</title>
+  <desc id="desc">Students, teachers and administrators use the React frontend on Vercel. It communicates with the Express API on Render, which accesses MongoDB and Cloudinary and generates PDF reports.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#eff6ff"/><stop offset="1" stop-color="#e0e7ff"/></linearGradient>
+    <linearGradient id="api" x2="1" y2="1"><stop stop-color="#1d4ed8"/><stop offset="1" stop-color="#3730a3"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#5273b8"/></marker>
+  </defs>
+  <rect width="1000" height="510" rx="24" fill="url(#bg)"/>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="36" y="46" font-size="24" font-weight="700" fill="#172554">System architecture</text>
+    <text x="36" y="72" font-size="14" fill="#475569">Request flow and supporting services</text>
+    <g fill="none" stroke="#5273b8" stroke-width="2.5" marker-end="url(#arrow)">
+      <path d="M213 257H270"/>
+      <path d="M465 257H527"/>
+      <path d="M723 224H757V151H788"/>
+      <path d="M723 257H788"/>
+      <path d="M723 290H757V369H788"/>
+    </g>
+    <g stroke="#b7c9e8" stroke-width="1.5" fill="#fff">
+      <rect x="28" y="177" width="185" height="160" rx="18"/>
+      <rect x="270" y="177" width="195" height="160" rx="18"/>
+      <rect x="788" y="108" width="184" height="86" rx="16"/>
+      <rect x="788" y="214" width="184" height="86" rx="16"/>
+      <rect x="788" y="326" width="184" height="86" rx="16"/>
+    </g>
+    <rect x="527" y="177" width="196" height="160" rx="18" fill="url(#api)"/>
+    <g fill="#172554" text-anchor="middle">
+      <text x="120" y="213" font-size="18" font-weight="700">School users</text>
+      <text x="120" y="242" font-size="14">Students</text><text x="120" y="264" font-size="14">Teachers</text><text x="120" y="286" font-size="14">Administrators</text>
+      <text x="367" y="213" font-size="18" font-weight="700">Frontend</text>
+      <text x="367" y="242" font-size="14">React · Vite</text><text x="367" y="264" font-size="14">Tailwind CSS</text>
+      <text x="367" y="306" font-size="13" fill="#2563eb">Vercel</text>
+      <text x="880" y="140" font-size="17" font-weight="700">MongoDB</text><text x="880" y="164" font-size="13">School records</text>
+      <text x="880" y="246" font-size="17" font-weight="700">Cloudinary</text><text x="880" y="270" font-size="13">Uploaded files</text>
+      <text x="880" y="358" font-size="17" font-weight="700">PDFKit</text><text x="880" y="382" font-size="13">Report generation</text>
+    </g>
+    <g fill="#fff" text-anchor="middle">
+      <text x="625" y="213" font-size="18" font-weight="700">Backend API</text>
+      <text x="625" y="242" font-size="14">Node.js · Express</text><text x="625" y="264" font-size="14">Mongoose</text>
+      <text x="625" y="306" font-size="13">Render</text>
+    </g>
+    <text x="36" y="470" font-size="13" fill="#475569">The API returns data and generated reports to the frontend.</text>
+  </g>
+</svg>

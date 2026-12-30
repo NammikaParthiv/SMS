@@ -1,4 +1,5 @@
-﻿import React, { useEffect, useMemo, useState } from "react";
+import DirectoryPagination, { useDirectoryPagination } from "../../components/common/DirectoryPagination";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   approveStudentAccess,
@@ -59,6 +60,8 @@ const StudentList = () => {
     }
   };
 
+  const pagination = useDirectoryPagination(filtered);
+
   const handleDelete = async (student) => {
     const confirmed = window.confirm(`Delete ${student.name}? This cannot be undone.`);
     if (!confirmed) return;
@@ -91,7 +94,10 @@ const StudentList = () => {
             type="text"
             value={query}
             placeholder="Search student by name, email, or class"
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              pagination.setPage(1);
+            }}
             className="pl-6 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 w-full md:w-96 font-bold text-sm text-slate-800 placeholder:text-[#696969]"
           />
       </div>
@@ -155,42 +161,45 @@ const StudentList = () => {
         ) : filtered.length === 0 ? (
           <div className="p-8 text-slate-500 font-semibold">No student found.</div>
         ) : (
-          <table className="w-full text-left">
-            <thead className="bg-slate-50/50 border-b border-slate-100">
-              <tr>
-                <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Student</th>
-                <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Email</th>
-                <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Class</th>
-                <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50">
-              {filtered.map((student) => (
-                <tr key={student._id} className="hover:bg-slate-50/50 transition-colors">
-                  <td className="p-6 font-bold text-slate-800">{student.name}</td>
-                  <td className="p-6 text-sm font-medium text-slate-500">{student.email}</td>
-                  <td className="p-6 text-sm font-black text-indigo-600">{student.classAssigned || "UNASSIGNED"}</td>
-                  <td className="p-6 text-right">
-                    <div className="flex items-center justify-end gap-4">
-                      <button
-                        onClick={() => navigate(`/profile/${student._id}`)}
-                        className="text-[10px] font-black uppercase tracking-widest text-indigo-600 hover:underline"
-                      >
-                        Open Profile
-                      </button>
-                      <button
-                        onClick={() => handleDelete(student)}
-                        className="text-[10px] font-black uppercase tracking-widest text-rose-600 hover:underline"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="bg-slate-50/50 border-b border-slate-100">
+                <tr>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Student</th>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Email</th>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Class</th>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-50">
+                {pagination.visibleItems.map((student) => (
+                  <tr key={student._id} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="p-6 font-bold text-slate-800">{student.name}</td>
+                    <td className="p-6 text-sm font-medium text-slate-500">{student.email}</td>
+                    <td className="p-6 text-sm font-black text-indigo-600">{student.classAssigned || "UNASSIGNED"}</td>
+                    <td className="p-6 text-right">
+                      <div className="flex items-center justify-end gap-4">
+                        <button
+                          onClick={() => navigate(`/profile/${student._id}`)}
+                          className="text-[10px] font-black uppercase tracking-widest text-indigo-600 hover:underline"
+                        >
+                          Open Profile
+                        </button>
+                        <button
+                          onClick={() => handleDelete(student)}
+                          className="text-[10px] font-black uppercase tracking-widest text-rose-600 hover:underline"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
+        {!loading && <DirectoryPagination pagination={pagination} />}
       </div>
     </div>
   );

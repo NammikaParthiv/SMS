@@ -53,6 +53,10 @@ instance.interceptors.response.use(
 export const fetchAllStudents = (params) => instance.get("/students", { params });
 export const fetchAllTeachers = () => instance.get("/teachers");
 export const getStudentProfile = (id) => instance.get(`/students/${id}`);
+export const getProfileSection = (id, section) =>
+  instance.get(id ? `/students/${id}` : "/student/dashboard", { params: { section } });
+export const getBasicStudentProfile = (id) =>
+  instance.get(id ? `/students/${id}` : "/student/dashboard", { params: { basic: true } });
 export const uploadStudentProfilePhoto = (id, formData) =>
   instance.patch(`/students/${id}/photo`, formData, {
     headers: { "Content-Type": "multipart/form-data" },
